@@ -312,57 +312,90 @@ ipcMain.handle('taxpayers:import-from-browser', async () => {
         const style = getComputedStyle(el);
         return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
       };
-      const rowSelector = 'tr, [role="row"], [role="listitem"], li, [class*="MuiDataGrid-row"], [class*="taxpayer"], [class*="mukellef"], [class*="client"]';
-      const hasTransitionList = () => Array.from(document.querySelectorAll(rowSelector)).filter(visible).some(row => {
-        const text = row.innerText || row.textContent || '';
-        const hasIdentifier = /\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text);
-        const hasTransition = fold(text).includes('gecis yap') ||
-          Array.from(row.querySelectorAll('button, a, [role="button"]')).some(action =>
-            fold([action.innerText, action.textContent, action.getAttribute('aria-label'), action.getAttribute('title')].filter(Boolean).join(' ')).includes('gecis yap')
-          );
-        return hasIdentifier && hasTransition;
-      }) || Array.from(document.querySelectorAll('body *')).filter(visible).some(row => {
-        const text = row.innerText || row.textContent || '';
-        if (text.length > 700) return false;
-        const hasIdentifier = /\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text);
-        const hasTransition = Array.from(row.querySelectorAll('button, a, [role="button"]')).some(action =>
-          fold([action.innerText, action.textContent, action.getAttribute('aria-label'), action.getAttribute('title')].filter(Boolean).join(' ')).includes('gecis yap')
+      let inaccessibleFrameCount = 0;
+      const getAllElements = () => {
+        const roots = [document];
+        const elements = [];
+        for (let index = 0; index < roots.length; index++) {
+          for (const el of roots[index].querySelectorAll('*')) {
+            elements.push(el);
+            if (el.shadowRoot) roots.push(el.shadowRoot);
+            if (el.tagName === 'IFRAME') {
+              try {
+                if (el.contentDocument) roots.push(el.contentDocument);
+              } catch {
+                inaccessibleFrameCount++;
+              }
+            }
+          }
+        }
+        return elements;
+      };
+      const actionLabel = el => [
+        el.innerText,
+        el.textContent,
+        el.getAttribute('aria-label'),
+        el.getAttribute('title'),
+        el.getAttribute('alt'),
+        el.getAttribute('data-tooltip'),
+        el.value
+      ].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+      const findActions = terms => {
+        const elements = getAllElements().filter(visible);
+        const matches = el => terms.some(term => fold(actionLabel(el)).includes(term));
+        const interactive = elements.filter(el =>
+          el.matches('button, a, [role="button"], [onclick], [tabindex], input[type="button"], input[type="submit"], [class*="button"], [class*="btn"]') &&
+          matches(el)
         );
-        return hasIdentifier && hasTransition;
+        if (interactive.length) return interactive.sort((a, b) => actionLabel(a).length - actionLabel(b).length);
+        return elements
+          .filter(el => {
+            const text = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
+            return text.length > 0 && text.length <= 100 && terms.some(term => fold(text).includes(term));
+          })
+          .sort((a, b) => (a.innerText || a.textContent || '').length - (b.innerText || b.textContent || '').length);
+      };
+      const hasIdentifier = text => /\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text);
+      const rowSelector = 'tr, [role="row"], [role="listitem"], li, [class*="MuiDataGrid-row"], [class*="taxpayer"], [class*="mukellef"], [class*="client"]';
+      const hasTransitionList = () => findActions(['gecis yap']).some(action => {
+        let row = action;
+        for (let depth = 0; row && depth < 8; depth++, row = row.parentElement) {
+          const text = (row.innerText || row.textContent || '').replace(/\\s+/g, ' ').trim();
+          if (text.length <= 700 && hasIdentifier(text) && fold(text).includes('gecis yap')) return true;
+        }
+        return false;
       });
       const ensureSwitchList = async () => {
         if (hasTransitionList()) return true;
         const switchLabels = ['kullanici degistir', 'kullanici degisikligi', 'mukellef degistir', 'mukellef degisikligi'];
-        const controls = Array.from(document.querySelectorAll('button, a, [role="button"], input[type="button"], input[type="submit"]')).filter(visible);
-        const switchControl = controls.find(el => {
-          const label = fold([el.innerText, el.textContent, el.getAttribute('aria-label'), el.getAttribute('title'), el.value].filter(Boolean).join(' '));
-          return switchLabels.some(term => label.includes(term));
-        });
+        const switchControl = findActions(switchLabels)[0];
         if (!switchControl) return false;
         switchControl.click();
-        await new Promise(resolve => setTimeout(resolve, 900));
+        await new Promise(resolve => setTimeout(resolve, 1400));
         return hasTransitionList();
       };
       if (!await ensureSwitchList()) {
-        return { ok: false, error: 'GIB ekraninda Kullanici Degistir dugmesi bulunamadi veya mükellef listesi acilamadi.' };
+        return {
+          ok: false,
+          error: 'Kullanici Degistir listesi acilamadi. GIB sayfasi: ' + location.hostname + location.pathname +
+            (document.title ? ' (' + document.title + ')' : '') +
+            (inaccessibleFrameCount ? '. Erisilemeyen iframe: ' + inaccessibleFrameCount : '')
+        };
       }
 
       const candidates = [];
       const seen = new Set();
       const taxPattern = /\\b\\d{10,11}\\b/g;
       const maskPattern = /[0-9*xX•●·# \t]{5,}/g;
-      const rows = Array.from(document.querySelectorAll(
-        'tr, [role="row"], [role="listitem"], li, [class*="MuiDataGrid-row"], [class*="taxpayer"], [class*="mukellef"], [class*="client"]'
-      )).filter(visible);
+      const visibleElements = getAllElements().filter(visible);
+      const rows = visibleElements.filter(el => el.matches(rowSelector));
       const rowsWithTaxIds = rows.filter(row => {
         const text = row.innerText || row.textContent || '';
         return /\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text);
       });
       const textSources = rowsWithTaxIds.length
         ? rowsWithTaxIds.sort((a, b) => (a.innerText || a.textContent || '').length - (b.innerText || b.textContent || '').length)
-        : Array.from(document.querySelectorAll('body *'))
-          .filter(visible)
-          .filter(el => {
+        : visibleElements.filter(el => {
             const text = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
             const fullIds = text.match(/\\b\\d{10,11}\\b/g) || [];
             const maskedIds = text.match(/(?:[*xX•●·#]\\s*){3,}\\d{2,4}/g) || [];
@@ -456,27 +489,71 @@ ipcMain.handle('taxpayers:import-from-browser', async () => {
             const style = getComputedStyle(el);
             return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
           };
-          const buttons = () => Array.from(document.querySelectorAll('button, a, [role="button"], input[type="button"], input[type="submit"]'))
-            .filter(visible);
-          const getTransitionButtons = () => buttons().filter(button =>
-            fold([button.innerText, button.textContent, button.getAttribute('aria-label'), button.getAttribute('title'), button.value].filter(Boolean).join(' ')).includes('gecis yap')
-          );
+          let inaccessibleFrameCount = 0;
+          const getAllElements = () => {
+            const roots = [document];
+            const elements = [];
+            for (let index = 0; index < roots.length; index++) {
+              for (const el of roots[index].querySelectorAll('*')) {
+                elements.push(el);
+                if (el.shadowRoot) roots.push(el.shadowRoot);
+                if (el.tagName === 'IFRAME') {
+                  try {
+                    if (el.contentDocument) roots.push(el.contentDocument);
+                  } catch {
+                    inaccessibleFrameCount++;
+                  }
+                }
+              }
+            }
+            return elements;
+          };
+          const actionLabel = el => [
+            el.innerText,
+            el.textContent,
+            el.getAttribute('aria-label'),
+            el.getAttribute('title'),
+            el.getAttribute('alt'),
+            el.getAttribute('data-tooltip'),
+            el.value
+          ].filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+          const findActions = terms => {
+            const elements = getAllElements().filter(visible);
+            const matches = el => terms.some(term => fold(actionLabel(el)).includes(term));
+            const interactive = elements.filter(el =>
+              el.matches('button, a, [role="button"], [onclick], [tabindex], input[type="button"], input[type="submit"], [class*="button"], [class*="btn"]') &&
+              matches(el)
+            );
+            if (interactive.length) return interactive.sort((a, b) => actionLabel(a).length - actionLabel(b).length);
+            return elements
+              .filter(el => {
+                const text = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
+                return text.length > 0 && text.length <= 100 && terms.some(term => fold(text).includes(term));
+              })
+              .sort((a, b) => (a.innerText || a.textContent || '').length - (b.innerText || b.textContent || '').length);
+          };
+          const hasIdentifier = text => /\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text);
+          const getTransitionButtons = () => findActions(['gecis yap']);
           const hasTransitionList = () => getTransitionButtons().some(button => {
-            let row = button.parentElement;
+            let row = button;
             for (let depth = 0; row && depth < 8; depth++, row = row.parentElement) {
               const text = (row.innerText || row.textContent || '').replace(/\\s+/g, ' ').trim();
-              if (text.length <= 700 && (/\\b\\d{10,11}\\b/.test(text) || /(?:[*xX•●·#]\\s*){3,}\\d{2,4}/.test(text))) return true;
+              if (text.length <= 700 && hasIdentifier(text) && fold(text).includes('gecis yap')) return true;
             }
             return false;
           });
           if (!hasTransitionList()) {
-            const switchControl = buttons().find(button => {
-              const label = fold([button.innerText, button.textContent, button.getAttribute('aria-label'), button.getAttribute('title'), button.value].filter(Boolean).join(' '));
-              return ['kullanici degistir', 'kullanici degisikligi', 'mukellef degistir', 'mukellef degisikligi'].some(term => label.includes(term));
-            });
-            if (!switchControl) return { ok: false, error: 'Kullanici Degistir dugmesi bulunamadi.' };
+            const switchControl = findActions(['kullanici degistir', 'kullanici degisikligi', 'mukellef degistir', 'mukellef degisikligi'])[0];
+            if (!switchControl) {
+              return {
+                ok: false,
+                error: 'Kullanici Degistir dugmesi bulunamadi. GIB sayfasi: ' + location.hostname + location.pathname +
+                  (document.title ? ' (' + document.title + ')' : '') +
+                  (inaccessibleFrameCount ? '. Erisilemeyen iframe: ' + inaccessibleFrameCount : '')
+              };
+            }
             switchControl.click();
-            await new Promise(resolve => setTimeout(resolve, 900));
+            await new Promise(resolve => setTimeout(resolve, 1400));
             if (!hasTransitionList()) return { ok: false, error: 'Mükellef listesi acilamadi.' };
           }
 
