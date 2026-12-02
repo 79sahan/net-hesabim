@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tebligat Takip - Test Ekranı</title>
+  <style>
+    :root{--navy:#12304a;--blue:#087ea4;--teal:#19b7b1;--line:#dceaf0;--ink:#18394d;--muted:#687f8b;--red:#c34242;--pale:#eff8fa}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font:14px "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f2f8fa}
+    button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .login-screen{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 20% 5%,#def5f4,#f5fafc 55%)}
+    .login-card{width:min(420px,calc(100% - 32px));padding:32px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 55px #12304a1c}
+    .logo{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--teal));color:white;font-weight:800;font-size:18px}
+    .login-card h1{margin:16px 0 6px;font-size:24px}.muted{color:var(--muted)}.field{display:block;margin:14px 0;font-weight:650;font-size:13px}.field input{display:block;width:100%;margin-top:6px;border:1px solid #ccdce2;border-radius:8px;padding:11px 12px}
+    .btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700}.primary{background:linear-gradient(135deg,var(--blue),var(--teal));color:white}.secondary{background:white;border:1px solid var(--line);color:var(--ink)}.danger{color:var(--red)}.full{width:100%}
+    .login-actions{display:flex;justify-content:space-between;margin-top:12px}
+    .app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+    aside{background:linear-gradient(180deg,var(--navy),#14566b);color:white;padding:20px 14px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px;font-weight:800}.brand .logo{width:38px;height:38px;font-size:14px}
+    nav{display:grid;gap:4px}nav button{width:100%;border:0;border-radius:8px;padding:12px;text-align:left;background:transparent;color:#d8edf3}nav button.active,nav button:hover{background:#ffffff20;color:white}
+    .side-note{margin-top:auto;color:#b9d1da;font-size:11px;line-height:1.5;padding:12px 8px}
+    main{min-width:0}header{height:74px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:16px}
+    h1{font-size:21px;margin:2px 0 0}.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.head-actions{display:flex;gap:8px;align-items:center}
+    .content{padding:22px 26px}.page{display:none}.page.active{display:block}.page-title{margin:0 0 14px;font-size:16px}
+    .alert{border:1px solid #b9e8e5;background:#eaf9f7;color:#17666b;border-radius:9px;padding:11px 14px;margin-bottom:16px;line-height:1.45}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:13px;margin-bottom:17px}.stat,.card{background:white;border:1px solid var(--line);border-radius:11px}.stat{padding:16px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:6px}
+    .card{overflow:hidden}.card-head{min-height:54px;padding:12px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .search,select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:white;color:var(--ink)}.search{min-width:210px}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 13px;border-bottom:1px solid #edf2f4;text-align:left;white-space:nowrap}th{background:#fbfdfe;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+    .badge{display:inline-block;border-radius:999px;padding:4px 8px;background:#e8f7f6;color:#087f78;font-size:11px;font-weight:700}.badge.unread{background:#fff4dc;color:#936213}
+    .link-button{border:0;background:transparent;color:var(--blue);font-weight:700;padding:4px 6px}.link-button.danger{color:var(--red)}
+    .browser-controls{position:relative;z-index:2;display:grid;gap:9px;padding:12px;background:white;border:1px solid var(--line);border-radius:11px;margin-bottom:12px}
+    .browser-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.browser-row select{max-width:260px}.browser-state{margin-left:auto;color:var(--muted);font-size:12px}
+    .browser-host{height:calc(100vh - 300px);min-height:330px;max-height:680px;position:relative;border:1px solid #b9d4dd;border-radius:11px;background:white;overflow:auto}
+    .mock-site{max-width:900px;margin:26px auto;padding:24px}.mock-site h2{color:#14506a}.mock-profile{padding:15px;border:1px solid var(--line);border-radius:9px;background:#fbfeff}.callout{border-left:4px solid var(--teal);background:var(--pale);padding:12px 14px;border-radius:5px;color:#42616c;line-height:1.5}
+    .settings-grid{display:grid;grid-template-columns:minmax(0,620px);gap:14px}.settings-card{padding:20px}.settings-card h2{font-size:17px;margin:0 0 8px}.settings-card p{color:var(--muted);line-height:1.5}
+    .modal-backdrop{position:fixed;inset:0;z-index:10;background:#102d4380;display:none;place-items:center;padding:16px}.modal-backdrop.open{display:grid}.modal{width:min(470px,100%);background:white;border-radius:13px;padding:22px;box-shadow:0 20px 70px #102d4340}.modal h2{font-size:19px;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.error{min-height:18px;color:var(--red);font-size:12px;margin-top:8px}
+    .notice-preview{padding:16px;border:1px solid var(--line);background:#fbfdfe;border-radius:9px;white-space:pre-line;line-height:1.7}
+    @media(max-width:900px){.app{grid-template-columns:205px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(120px,1fr))}.content{padding:17px}.browser-host{height:calc(100vh - 340px)}}
+    @media(max-width:650px){.app{grid-template-columns:1fr}aside{padding:10px}.brand{padding-bottom:10px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}.side-note{display:none}header{padding:0 14px}.content{padding:12px}.head-actions .secondary{display:none}.stats{gap:8px}.card-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="logo">TT</div><h1>Tebligat Takip Test Ekranı</h1>
+      <p class="muted">Bu demo yalnızca bu tarayıcıda örnek verilerle çalışır. GİB'e giriş yapmaz ve gerçek PDF indirmez.</p>
+      <label class="field">Kullanıcı adı<input id="loginUser" autocomplete="username" value="demo" required></label>
+      <label class="field">Şifre<input id="loginPass" type="password" autocomplete="current-password" value="demo1234" required></label>
+      <button class="btn primary full" type="submit">Test Ekranına Gir</button>
+      <div class="login-actions"><button id="forgotBtn" type="button" class="link-button">Şifremi unuttum</button><button id="localResetBtn" type="button" class="link-button danger">Yerel sıfırlama</button></div>
+      <div id="loginError" class="error"></div><small class="muted">İlk demo girişi: <b>demo / demo1234</b></small>
+    </form>
+  </section>
+
+  <div id="app" class="app hidden">
+    <aside>
+      <div class="brand"><span class="logo">TT</span> Tebligat Takip</div>
+      <nav id="menu">
+        <button class="active" data-page="dashboard">Ana Sayfa</button>
+        <button data-page="taxpayers">Mükellefler</button>
+        <button data-page="notifications">Tebligatlar</button>
+        <button data-page="browser">Dijital Vergi Dairesi</button>
+        <button data-page="settings">Ayarlar</button>
+        <button data-page="other">AAR / Diğer Modüller</button>
+      </nav>
+      <div class="side-note">TEST MODU<br>Değişiklikler bu tarayıcıda saklanır. Gerçek mükellef bilgisi girmeyin.</div>
+    </aside>
+    <main>
+      <header><div><div class="eyebrow">Yerel test paneli</div><h1 id="pageTitle">Ana Sayfa</h1></div>
+        <div class="head-actions"><span id="currentUser" class="muted"></span><button id="openGibTop" class="btn secondary">GİB Giriş Sayfası</button><button id="logoutBtn" class="btn secondary">Çıkış</button></div>
+      </header>
+      <div class="content">
+        <div class="alert"><b>Demo uyarısı:</b> Ekrandaki aktarım ve indirme işlemleri örnek veriler üretir. Resmî GİB PDF'si indirilmez. GİB bağlantısı ayrı sekmede açılır.</div>
+        <section id="dashboard" class="page active">
+          <div class="stats">
+            <div class="stat"><span>Mükellef sayısı</span><strong id="taxpayerStat">0</strong></div>
+            <div class="stat"><span>Tebligat sayısı</span><strong id="notificationStat">0</strong></div>
+            <div class="stat"><span>Son 30 gün</span><strong id="recentStat">0</strong></div>
+            <div class="stat"><span>Okunmamış</span><strong id="unreadStat">0</strong></div>
+          </div>
+          <div class="card"><div class="card-head"><b>Son Tebligatlar</b><input id="dashboardSearch" class="search" placeholder="Mükellef veya belge ara"></div>
+            <div class="table-wrap"><table><thead><tr><th>Mükellef</th><th>Belge no</th><th>Kaynak</th><th>Tebliğ tarihi</th><th>Okuma tarihi</th><th>Durum</th><th>Görüntüle</th></tr></thead><tbody id="dashboardRows"></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="taxpayers" class="page">
+          <div class="card"><div class="card-head"><b>Mükellefler</b><div class="toolbar"><input id="taxpayerSearch" class="search" placeholder="Mükellef ara"><button id="newTaxpayerBtn" class="btn primary">Yeni Mükellef</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Ünvan / Ad Soyad</th><th>Vergi No / TCKN</th><th>Yetkili</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="taxpayerRows"></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="notifications" class="page">
+          <div class="card"><div class="card-head"><b>Tebligatlar</b><div class="toolbar"><select id="noticeFilter"><option value="all">Tüm tebligatlar</option><option value="30">Son 30 gün</option><option value="unread">Okunmamış</option></select><select id="noticeTaxpayerFilter"><option value="all">Tüm mükellefler</option></select><input id="noticeSearch" class="search" placeholder="Belge veya mükellef ara"></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Mükellef</th><th>Dosya / Belge no</th><th>Nereden</th><th>Tebliğ tarihi</th><th>İndirilme</th><th>Okuma tarihi</th><th>Görüntüle</th><th>Sil</th></tr></thead><tbody id="noticeRows"></tbody></table></div>
+          </div>
+        </section>
+
+        <section id="browser" class="page">
+          <div class="browser-controls">
+            <div class="browser-row"><button id="browserBack" class="btn secondary">Geri</button><button id="browserReload" class="btn secondary">Yenile</button><a href="https://dijital.gib.gov.tr/portal/login" target="_blank" rel="noopener" class="btn primary">Resmî GİB Girişini Aç</a><span id="browserState" class="browser-state">Test tarayıcısı hazır</span></div>
+            <div class="browser-row"><select id="activeTaxpayer"><option value="">Mükellef seçin</option></select><button id="switchTaxpayerBtn" class="btn secondary">Kullanıcı Değiştir (Demo)</button><button id="importTaxpayersBtn" class="btn secondary">Mükellefleri Aktar (Demo)</button><select id="syncDays"><option value="30">Son 30 gün</option><option value="60">Son 60 gün</option><option value="90">Son 90 gün</option></select><button id="scanNoticesBtn" class="btn primary">e-Tebligatları Tara (Demo)</button></div>
+          </div>
+          <div class="browser-host"><div class="mock-site">
+            <div class="callout"><b>GİB tarayıcı alanı - simülasyon</b><br>Bu HTML dosyası, tarayıcı güvenlik sınırları nedeniyle GİB sayfasını uygulama içi tarayıcı gibi gömemez. Yukarıdaki resmî giriş bağlantısı GİB'i ayrı sekmede açar. Diğer düğmeler yalnızca demo akışını test eder.</div>
+            <h2 id="mockTitle">Dijital Vergi Dairesi bağlantı alanı</h2>
+            <div class="mock-profile"><b>Aktif mükellef:</b> <span id="mockActiveTaxpayer">Seçilmedi</span><br><span class="muted">“Kullanıcı Değiştir” mükellef penceresini açar; aktar düğmesi bu listedeki örnekleri programa ekler.</span></div>
+            <div id="mockTaxpayerList" class="callout hidden" style="margin-top:14px"><b>Kullanıcı Değiştir — Demo mükellef listesi</b><br>Örnek Teknoloji A.Ş. · ******34 · Geçiş Yap<br>Selin Demir · *******45 · Geçiş Yap<br>Mavi Lojistik Ltd. Şti. · ******78 · Geçiş Yap</div>
+            <p>Bu alanda menülerin yerleşimini ve akış sırasını test edebilirsiniz. Gerçek giriş bilgilerinizi bu HTML test ekranına yazmayın.</p>
+          </div></div>
+        </section>
+
+        <section id="settings" class="page">
+          <div class="settings-grid">
+            <div class="card settings-card"><h2>Uygulama hesabı</h2><p>Demo hesabının kullanıcı adı ve şifresini değiştirin. Bu bilgiler yalnızca bu tarayıcının yerel test verisinde saklanır.</p>
+              <form id="accountForm"><label class="field">Mevcut şifre<input id="currentPassword" type="password" required></label><label class="field">Yeni kullanıcı adı<input id="newUsername" required></label><label class="field">Yeni şifre<input id="newPassword" type="password" minlength="8" required></label><button class="btn primary" type="submit">Hesabı Güncelle</button><div id="settingsError" class="error"></div></form>
+            </div>
+            <div class="card settings-card"><h2>Şifre kurtarma</h2><p id="recoveryLabel">Henüz kurtarma kodu oluşturulmadı.</p><div class="toolbar"><button id="createRecoveryBtn" class="btn secondary">Kurtarma Kodunu Oluştur / Yenile</button><button id="exportDataBtn" class="btn secondary">Demo Verisini Dışa Aktar</button></div></div>
+            <div class="card settings-card"><h2>Test verileri</h2><p>Demo mükellefleri ve tebligatları başlangıç verisine döndürür.</p><button id="resetDemoBtn" class="btn secondary danger">Demo Verilerini Sıfırla</button></div>
+          </div>
+        </section>
+        <section id="other" class="page"><div class="card settings-card"><h2>AAR / Diğer Modüller</h2><p>İstekler netleşene kadar test ekranında boş modül alanı.</p></div></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="taxpayerModal" class="modal-backdrop"><form id="taxpayerForm" class="modal"><h2>Yeni Mükellef</h2><label class="field">Ünvan / Ad Soyad<input id="taxTitle" required></label><label class="field">Vergi No / TCKN<input id="taxNumber" required></label><label class="field">Yetkili (isteğe bağlı)<input id="taxContact"></label><div class="modal-actions"><button type="button" class="btn secondary" data-close="taxpayerModal">İptal</button><button class="btn primary" type="submit">Kaydet</button></div></form></div>
+  <div id="noticeModal" class="modal-backdrop"><div class="modal"><h2>Demo Tebligat Görüntüleme</h2><p class="muted">Bu, gerçek GİB belgesi değildir; sadece görüntüleme akışını test eder.</p><div id="noticePreview" class="notice-preview"></div><div class="modal-actions"><button id="markReadBtn" class="btn secondary">Okundu İşaretle</button><button class="btn primary" data-close="noticeModal">Kapat</button></div></div></div>
+  <div id="resetModal" class="modal-backdrop"><form id="resetForm" class="modal"><h2>Hesap Kurtarma</h2><p class="muted">Kurtarma kodu ve yeni hesap bilgilerini girin.</p><label class="field">Kurtarma kodu<input id="recoveryInput" required></label><label class="field">Yeni kullanıcı adı<input id="resetUsername" required></label><label class="field">Yeni şifre<input id="resetPassword" type="password" minlength="8" required></label><div id="resetError" class="error"></div><div class="modal-actions"><button type="button" class="btn secondary" data-close="resetModal">İptal</button><button type="submit" class="btn primary">Sıfırla</button></div></form></div>
+
+  <script>
+    const KEY='tebligat-test-screen-v2';
+    const pageTitles={dashboard:'Ana Sayfa',taxpayers:'Mükellefler',notifications:'Tebligatlar',browser:'Dijital Vergi Dairesi',settings:'Ayarlar',other:'AAR / Diğer Modüller'};
+    const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString()};
+    const initialData=()=>({
+      user:{username:'demo',password:'demo1234',recoveryCode:''},
+      taxpayers:[
+        {id:'sample-1',title:'ABC İnşaat San. ve Tic. Ltd. Şti.',tax:'1234567890',contact:'Ahmet Yılmaz',source:'Demo'},
+        {id:'sample-2',title:'Mehmet Yılmaz',tax:'12345678901',contact:'',source:'Demo'},
+        {id:'sample-3',title:'Delta Danışmanlık A.Ş.',tax:'9876543210',contact:'Ayşe Kaya',source:'Demo'}
+      ],
+      notifications:[
+        {id:'notice-1',taxpayerId:'sample-1',taxpayer:'ABC İnşaat San. ve Tic. Ltd. Şti.',tax:'1234567890',file:'ABC İnşaat San. ve Tic. Ltd. Şti.-2026-184521.pdf',documentNo:'2026-184521',source:'Dijital Vergi Dairesi (Demo)',received:daysAgo(1),downloaded:daysAgo(0),read:null},
+        {id:'notice-2',taxpayerId:'sample-2',taxpayer:'Mehmet Yılmaz',tax:'12345678901',file:'Mehmet Yılmaz-2026-183909.pdf',documentNo:'2026-183909',source:'Dijital Vergi Dairesi (Demo)',received:daysAgo(4),downloaded:daysAgo(2),read:daysAgo(1)}
+      ],
+      activeTaxpayerId:''
+    });
+    function loadData(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.user&&Array.isArray(saved.taxpayers)&&Array.isArray(saved.notifications))return saved}catch(e){}return initialData()}
+    let data=loadData(),shownNoticeId=null,loggedIn=false;
+    const $=id=>document.getElementById(id);
+    const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt=value=>value?new Date(value).toLocaleString('tr-TR'):'—';
+    function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+    function switchPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('pageTitle').textContent=pageTitles[name]||name;render()}
+    function render(){
+      $('taxpayerStat').textContent=data.taxpayers.length;$('notificationStat').textContent=data.notifications.length;
+      const cutoff=Date.now()-30*86400000;$('recentStat').textContent=data.notifications.filter(n=>new Date(n.received).getTime()>=cutoff).length;
+      $('unreadStat').textContent=data.notifications.filter(n=>!n.read).length;$('currentUser').textContent=data.user.username;
+      const taxpayerOptions=data.taxpayers.map(t=>`<option value="${esc(t.id)}">${esc(t.title)} — ${esc(t.tax)}</option>`).join('');
+      $('activeTaxpayer').innerHTML='<option value="">Mükellef seçin</option>'+taxpayerOptions;
+      $('activeTaxpayer').value=data.activeTaxpayerId||'';
+      $('noticeTaxpayerFilter').innerHTML='<option value="all">Tüm mükellefler</option>'+taxpayerOptions;
+      const taxpayerQuery=$('taxpayerSearch').value.toLocaleLowerCase('tr-TR');
+      $('taxpayerRows').innerHTML=data.taxpayers.filter(t=>(t.title+' '+t.tax+' '+t.contact).toLocaleLowerCase('tr-TR').includes(taxpayerQuery)).map(t=>`<tr><td><b>${esc(t.title)}</b></td><td>${esc(t.tax)}</td><td>${esc(t.contact||'—')}</td><td><span class="badge">${esc(t.source||'Yerel')}</span></td><td><button class="link-button danger" data-delete-taxpayer="${esc(t.id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="5">Mükellef yok.</td></tr>';
+      const noticeQuery=$('noticeSearch').value.toLocaleLowerCase('tr-TR'),filter=$('noticeFilter').value,filterTax=$('noticeTaxpayerFilter').value;
+      const notices=data.notifications.filter(n=>(filterTax==='all'||n.taxpayerId===filterTax)&&(n.taxpayer+' '+n.file+' '+n.documentNo).toLocaleLowerCase('tr-TR').includes(noticeQuery)).filter(n=>filter==='unread'?!n.read:filter==='30'?new Date(n.received).getTime()>=cutoff:true).sort((a,b)=>new Date(b.received)-new Date(a.received));
+      $('noticeRows').innerHTML=notices.map(n=>`<tr><td><b>${esc(n.taxpayer)}</b><br><small>${esc(n.tax)}</small></td><td>${esc(n.file)}</td><td>${esc(n.source)}</td><td>${fmt(n.received)}</td><td>${fmt(n.downloaded)}</td><td>${fmt(n.read)}</td><td><button class="link-button" data-view-notice="${esc(n.id)}">Görüntüle</button></td><td><button class="link-button danger" data-delete-notice="${esc(n.id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="8">Filtreye uygun tebligat yok.</td></tr>';
+      const dashboardQuery=$('dashboardSearch').value.toLocaleLowerCase('tr-TR');
+      $('dashboardRows').innerHTML=data.notifications.filter(n=>(n.taxpayer+' '+n.file+' '+n.documentNo).toLocaleLowerCase('tr-TR').includes(dashboardQuery)).slice().sort((a,b)=>new Date(b.received)-new Date(a.received)).slice(0,8).map(n=>`<tr><td>${esc(n.taxpayer)}</td><td>${esc(n.documentNo)}</td><td>${esc(n.source)}</td><td>${fmt(n.received)}</td><td>${fmt(n.read)}</td><td><span class="badge ${n.read?'':'unread'}">${n.read?'Okundu':'Yeni'}</span></td><td><button class="link-button" data-view-notice="${esc(n.id)}">Görüntüle</button></td></tr>`).join('')||'<tr><td colspan="7">Henüz tebligat yok.</td></tr>';
+      $('mockActiveTaxpayer').textContent=data.taxpayers.find(t=>t.id===data.activeTaxpayerId)?.title||'Seçilmedi';
+      $('recoveryLabel').textContent=data.user.recoveryCode?'Kurtarma kodu oluşturuldu. Güvenli bir yerde saklayın.':'Henüz kurtarma kodu oluşturulmadı.';
+    }
+    function showApp(){loggedIn=true;$('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');$('newUsername').value=data.user.username;switchPage('dashboard')}
+    function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}
+    function makeRecoveryCode(){return Array.from({length:4},()=>Math.random().toString(36).slice(2,7).toUpperCase()).join('-')}
+    function displayRecoveryCode(){alert('Demo kurtarma kodu (bu tarayıcı dışında saklamayın):\\n\\n'+data.user.recoveryCode+'\\n\\nBu yalnızca test ekranı kodudur.')}
+    function viewNotice(id){const n=data.notifications.find(x=>x.id===id);if(!n)return;shownNoticeId=id;$('noticePreview').textContent=`MÜKELLEF: ${n.taxpayer}\\nVERGİ NO: ${n.tax}\\nBELGE NO: ${n.documentNo}\\nKAYNAK: ${n.source}\\nTEBLİĞ TARİHİ: ${fmt(n.received)}\\nDOSYA: ${n.file}\\n\\nDEMO BELGE ÖNİZLEMESİ\\nBu içerik yalnızca arayüz testidir; resmî tebligat veya PDF değildir.`;$('markReadBtn').classList.toggle('hidden',Boolean(n.read));openModal('noticeModal')}
+    $('loginForm').addEventListener('submit',e=>{e.preventDefault();if($('loginUser').value.trim()!==data.user.username||$('loginPass').value!==data.user.password){$('loginError').textContent='Kullanıcı adı veya şifre hatalı.';return}$('loginError').textContent='';if(!data.user.recoveryCode){data.user.recoveryCode=makeRecoveryCode();save();displayRecoveryCode()}showApp()});
+    $('forgotBtn').addEventListener('click',()=>{if(!data.user.recoveryCode){$('loginError').textContent='Kurtarma kodu bulunmuyor. Yerel sıfırlama seçeneğini kullanın.';return}$('resetForm').reset();$('resetError').textContent='';openModal('resetModal')});
+    $('localResetBtn').addEventListener('click',()=>{if(!confirm('Demo hesabını bu tarayıcıda sıfırlamak istiyor musunuz? Demo mükellef ve tebligat kayıtları korunur.'))return;data.user.recoveryCode=makeRecoveryCode();data.user.username='demo';data.user.password='demo1234';save();displayRecoveryCode();$('loginUser').value='demo';$('loginPass').value='';$('loginError').textContent='Demo hesabı sıfırlandı. demo / demo1234 ile giriş yapın.'});
+    $('resetForm').addEventListener('submit',e=>{e.preventDefault();if($('recoveryInput').value.trim().toUpperCase()!==data.user.recoveryCode){$('resetError').textContent='Kurtarma kodu hatalı.';return}if($('resetPassword').value.length<8){$('resetError').textContent='Şifre en az 8 karakter olmalı.';return}data.user.username=$('resetUsername').value.trim();data.user.password=$('resetPassword').value;data.user.recoveryCode=makeRecoveryCode();save();closeModal('resetModal');$('loginUser').value=data.user.username;$('loginPass').value='';$('loginError').textContent='Hesap sıfırlandı. Yeni demo kurtarma kodu gösteriliyor.';displayRecoveryCode()});
+    $('logoutBtn').addEventListener('click',()=>{loggedIn=false;$('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginPass').value=''});
+    $('menu').addEventListener('click',e=>{const name=e.target.dataset.page;if(name)switchPage(name)});
+    $('openGibTop').addEventListener('click',()=>window.open('https://dijital.gib.gov.tr/portal/login','_blank','noopener,noreferrer'));
+    $('newTaxpayerBtn').addEventListener('click',()=>{ $('taxpayerForm').reset();openModal('taxpayerModal')});
+    $('taxpayerForm').addEventListener('submit',e=>{e.preventDefault();const title=$('taxTitle').value.trim(),tax=$('taxNumber').value.trim();if(!title||!tax)return;data.taxpayers.push({id:'local-'+Date.now(),title,tax,contact:$('taxContact').value.trim(),source:'Elle eklendi (Demo)'});save();closeModal('taxpayerModal');render()});
+    $('importTaxpayersBtn').addEventListener('click',()=>{const samples=[{title:'Örnek Teknoloji A.Ş.',tax:'******34',contact:'Deniz Örnek'},{title:'Selin Demir',tax:'*******45',contact:''},{title:'Mavi Lojistik Ltd. Şti.',tax:'******78',contact:'Ece Test'}];$('mockTaxpayerList').classList.remove('hidden');let count=0;for(const s of samples){if(!data.taxpayers.some(t=>t.tax===s.tax)){data.taxpayers.push({id:'import-'+s.tax,title:s.title,tax:s.tax,contact:s.contact,source:'Kullanıcı Değiştir listesinden demo aktarım'});count++}}save();render();$('browserState').textContent=`Kullanıcı Değiştir listesi okundu: ${count} yeni demo mükellef`;alert(`${count} maskeli VKN örnek mükellef aktarıldı. Gerçek GİB verisi kullanılmadı.`)});
+    $('activeTaxpayer').addEventListener('change',()=>{data.activeTaxpayerId=$('activeTaxpayer').value;save();render()});
+    $('switchTaxpayerBtn').addEventListener('click',()=>{$('mockTaxpayerList').classList.remove('hidden');const t=data.taxpayers.find(x=>x.id===$('activeTaxpayer').value);if(!t){$('browserState').textContent='Kullanıcı Değiştir penceresi açıldı; listeden mükellef seçin.';alert('Demo mükellef penceresi açıldı. Önce listeden aktarım yapın ve mükellef seçin.');return}data.activeTaxpayerId=t.id;save();render();$('browserState').textContent=`Aktif demo mükellef: ${t.title}`});
+    $('scanNoticesBtn').addEventListener('click',()=>{const t=data.taxpayers.find(x=>x.id===$('activeTaxpayer').value);if(!t){alert('Önce mükellef seçin.');return}const seq=String(185000+data.notifications.length+1),doc=`2026-${seq}`,base=(t.contact||t.title).replace(/[<>:"/\\\\|?*]/g,' ').replace(/\\s+/g,' ').trim();const notice={id:'scan-'+Date.now(),taxpayerId:t.id,taxpayer:t.title,tax:t.tax,file:`${base}-${doc}.pdf`,documentNo:doc,source:'Dijital Vergi Dairesi (Demo)',received:daysAgo(1),downloaded:new Date().toISOString(),read:null};data.notifications.unshift(notice);save();render();$('browserState').textContent=`Demo tarama tamamlandı: ${t.title} için 1 örnek kayıt eklendi`;alert(`Demo tebligatı eklendi:\\n${notice.file}\\n\\nGerçek PDF indirilmedi.`)});
+    $('taxpayerRows').addEventListener('click',e=>{const id=e.target.dataset.deleteTaxpayer;if(!id)return;if(!confirm('Mükellef kaydı silinsin mi?'))return;data.taxpayers=data.taxpayers.filter(t=>t.id!==id);if(data.activeTaxpayerId===id)data.activeTaxpayerId='';save();render()});
+    document.addEventListener('click',e=>{const view=e.target.dataset.viewNotice,del=e.target.dataset.deleteNotice,close=e.target.dataset.close;if(view)viewNotice(view);if(del){const n=data.notifications.find(x=>x.id===del);if(n&&confirm(`Demo tebligat kaydı silinsin mi?\\n${n.file}`)){data.notifications=data.notifications.filter(x=>x.id!==del);save();render()}}if(close)closeModal(close);if(e.target.classList.contains('modal-backdrop'))e.target.classList.remove('open')});
+    $('markReadBtn').addEventListener('click',()=>{const n=data.notifications.find(x=>x.id===shownNoticeId);if(n){n.read=new Date().toISOString();save();render();closeModal('noticeModal')}});
+    ['dashboardSearch','taxpayerSearch','noticeSearch'].forEach(id=>$(id).addEventListener('input',render));['noticeFilter','noticeTaxpayerFilter'].forEach(id=>$(id).addEventListener('change',render));
+    $('accountForm').addEventListener('submit',e=>{e.preventDefault();if($('currentPassword').value!==data.user.password){$('settingsError').textContent='Mevcut şifre hatalı.';return}if($('newPassword').value.length<8){$('settingsError').textContent='Yeni şifre en az 8 karakter olmalı.';return}data.user.username=$('newUsername').value.trim();data.user.password=$('newPassword').value;save();$('currentPassword').value='';$('newPassword').value='';$('settingsError').textContent='Hesap bilgileri güncellendi.';render()});
+    $('createRecoveryBtn').addEventListener('click',()=>{if(!data.user.recoveryCode&&loggedIn){data.user.recoveryCode=makeRecoveryCode()}else if(loggedIn&&!confirm('Önceki demo kurtarma kodu geçersiz olacak. Yenilensin mi?'))return;data.user.recoveryCode=makeRecoveryCode();save();render();displayRecoveryCode()});
+    $('exportDataBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tebligat-demo-verisi.json';a.click();URL.revokeObjectURL(url)});
+    $('resetDemoBtn').addEventListener('click',()=>{if(!confirm('Demo mükellefleri, tebligatları ve hesap bilgileri başlangıç durumuna dönecek. Devam edilsin mi?'))return;data=initialData();save();render();$('settingsError').textContent='Demo verileri sıfırlandı.'});
+    $('browserBack').addEventListener('click',()=>{$('browserState').textContent='Demo tarayıcı geçmişinde önceki sayfa yok.'});
+    $('browserReload').addEventListener('click',()=>{$('browserState').textContent='Demo ekranı yenilendi.';render()});
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "name": "tebligat-takip",
+  "version": "1.0.3",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.local.tebligattakip",
+    "productName": "Tebligat Takip",
+    "publish": {
+      "provider": "github",
+      "owner": "79sahan",
+      "repo": "net-hesabim",
+      "releaseType": "release"
+    },
+    "extraResources": [
+      "preview.html"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Tebligat.Takip.Setup.${version}.${ext}"
+    }
+  }
+}

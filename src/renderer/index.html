@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tebligat Takip</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <form id="authForm" class="auth-card">
+      <div class="brand-mark">TT</div>
+      <h1>Tebligat Takip</h1>
+      <p id="authSubtitle">Uygulama kullanicisi olustur</p>
+      <label>Kullanici adi
+        <input id="authUsername" autocomplete="username" required>
+      </label>
+      <label>Sifre
+        <input id="authPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit">Devam</button>
+      <div id="authError" class="error"></div>
+      <button id="forgotPassword" type="button" class="row-action">Sifremi unuttum</button>
+      <button id="localRecovery" type="button" class="row-action hidden">Kurtarma kodum yok - bu bilgisayarda sifirla</button>
+    </form>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="brand-mark small">TT</div><strong>Tebligat Takip</strong></div>
+      <nav>
+        <button class="nav-item active" data-page="dashboard">Ana Sayfa</button>
+        <button class="nav-item" data-page="taxpayers">Mukellefler</button>
+        <button class="nav-item" data-page="notifications">Tebligatlar</button>
+        <button class="nav-item" data-page="browser">Dijital Vergi Dairesi</button>
+        <button class="nav-item" data-page="aar">AARlar</button>
+        <button class="nav-item" data-page="vb">Diger Islem Modulleri</button>
+        <button class="nav-item" data-page="settings">Ayarlar</button>
+      </nav>
+      <button id="logoutBtn" class="nav-item logout">Cikis</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Takip Paneli</span>
+          <h2 id="pageTitle">Ana Sayfa</h2>
+        </div>
+        <div class="top-actions"><button id="openPreviewTop" class="secondary">HTML Önizleme</button><button id="openBrowserTop" class="secondary">D.V.D. Aç</button></div>
+      </header>
+      <section id="dashboardPage" class="page">
+        <div class="module-grid">
+          <button class="module-card" data-open-page="taxpayers"><span class="module-icon">M</span><strong>Mukellefler</strong><small id="taxpayerCount">0 kayit</small></button>
+          <button class="module-card" data-open-page="notifications"><span class="module-icon">T</span><strong>Tebligatlar</strong><small id="notificationCount">0 kayit</small></button>
+          <button class="module-card" data-open-page="browser"><span class="module-icon">D</span><strong>Dijital Vergi Dairesi</strong><small>Manuel oturum ve indirme</small></button>
+          <button class="module-card" data-open-page="aar"><span class="module-icon">A</span><strong>AARlar</strong><small>Islem modulu</small></button>
+          <button class="module-card" data-open-page="vb"><span class="module-icon">D</span><strong>Diger Alanlar</strong><small>Genişletilebilir moduller</small></button>
+        </div>
+      </section>
+
+      <section id="taxpayersPage" class="page hidden">
+        <div class="toolbar">
+          <input id="taxpayerSearch" placeholder="Mukellef ara..." class="search">
+          <button id="newTaxpayerBtn" class="primary">Yeni Mukellef</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Unvan</th><th>Vergi No / TCKN</th><th>Yetkili</th><th>Islem</th></tr></thead>
+            <tbody id="taxpayerRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="notificationsPage" class="page hidden">
+        <div class="toolbar">
+          <select id="notificationFilter"><option value="all">Tum tebligatlar</option><option value="30">Son 30 gun</option><option value="unread">Okunmamis</option></select>
+          <select id="taxpayerFilter"><option value="">Tum mukellefler</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mukellef</th><th>Dosya</th><th>Nereden</th><th>Tarih</th><th>Indirilme</th><th>Okuma Tarihi</th><th>Goruntule</th><th>Sil</th></tr></thead>
+            <tbody id="notificationRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="browserPage" class="page hidden">
+        <div class="browser-controls">
+          <div class="browser-nav">
+            <button id="browserBack" class="secondary">Geri</button>
+            <button id="browserForward" class="secondary">Ileri</button>
+            <button id="browserReload" class="secondary">Yenile</button>
+            <span id="browserStatus" class="browser-status">Gomulu tarayici kapali</span>
+          </div>
+          <div class="browser-actions">
+          <select id="syncTaxpayer"></select>
+          <select id="syncDays"><option value="30">Son 30 gun</option><option value="60">Son 60 gun</option><option value="90">Son 90 gun</option></select>
+          <button id="startSync" class="primary">Indirmeyi Baslat</button>
+          <button id="importTaxpayers" class="secondary">Mukellefleri Aktar</button>
+          <span id="importStatus" class="browser-status"></span>
+          <button id="switchTaxpayer" class="secondary">Mukellefi Sec</button>
+          <button id="openBrowser" class="secondary">GIB Penceresini Ac</button>
+          </div>
+        </div>
+        <div id="browserHost" class="browser-host">
+          <div id="browserPlaceholder" class="browser-placeholder">
+            <div class="brand-mark">D</div>
+            <h3>Dijital Vergi Dairesi</h3>
+            <p>Giris ve dogrulama adimlarini manuel tamamlayin; ustteki islem dugmeleri gorunur kalir.</p>
+            <button id="openBrowserPlaceholder" class="primary">GIB Penceresini Ac</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="aarPage" class="page hidden">
+        <div class="empty-state"><h3>AAR modulu</h3><p>Bu alan ileride AAR kayitlari, takipleri ve raporlar icin kullanilir.</p></div>
+      </section>
+      <section id="vbPage" class="page hidden">
+        <div class="empty-state"><h3>Genişletilebilir moduller</h3><p>Vergi, SGK ve diger mali musavir islemleri icin yeni alanlar eklenebilir.</p></div>
+      </section>
+      <section id="settingsPage" class="page hidden">
+        <div class="settings-card">
+          <h3>Uygulama Hesabi</h3>
+          <p>Kullanici adi veya sifrenizi degistirin. Sifre en az 8 karakter olmali.</p>
+          <form id="accountForm">
+            <label>Mevcut sifre<input id="currentPassword" type="password" required></label>
+            <label>Yeni kullanici adi<input id="newUsername" required></label>
+            <label>Yeni sifre<input id="newPassword" type="password" minlength="8" required></label>
+            <button class="primary" type="submit">Hesap Bilgilerini Guncelle</button>
+            <div id="settingsMessage" class="error"></div>
+          </form>
+          <hr>
+          <h3>Kurtarma Kodu</h3>
+          <p>Kurtarma kodunu guvenli bir yerde saklayin. Sifrenizi unutursaniz giris ekranindan bu kodla yeni sifre belirleyebilirsiniz.</p>
+          <div id="recoveryStatus" class="muted"></div>
+          <button id="rotateRecoveryCode" class="secondary" type="button">Kurtarma Kodunu Yenile</button>
+          <hr>
+          <h3>Uygulama Guncellemesi</h3>
+          <p>Guncellemeler yeni kurulum dosyasini bastan indirmek yerine degisen dosya bloklarini indirir.</p>
+          <div id="updateStatus" class="muted">Guncelleme kontrol edilmedi.</div>
+          <div class="update-actions">
+            <button id="checkForUpdates" class="secondary" type="button">Guncellemeleri Kontrol Et</button>
+            <button id="downloadUpdate" class="primary hidden" type="button">Guncellemeyi Indir</button>
+            <button id="installUpdate" class="primary hidden" type="button">Yeniden Baslat ve Kur</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="taxpayerDialog">
+    <form id="taxpayerForm" method="dialog">
+      <h3 id="taxpayerDialogTitle">Yeni Mukellef</h3>
+      <input type="hidden" id="taxpayerId">
+      <label>Unvan<input id="taxpayerTitle" required></label>
+      <label>Vergi Kimlik No<input id="taxpayerTaxNo" required></label>
+      <label>Yetkili<input id="taxpayerName"></label>
+      <label>Notlar<textarea id="taxpayerNotes"></textarea></label>
+      <div class="dialog-actions"><button id="cancelTaxpayer" type="button" class="secondary">Iptal</button><button type="submit" class="primary">Kaydet</button></div>
+    </form>
+  </dialog>
+  <dialog id="resetDialog">
+    <form id="resetForm" method="dialog">
+      <h3>Sifre Kurtarma</h3>
+      <p id="resetDescription">Kurtarma kodunuzu girerek yeni kullanici adi ve sifre belirleyin.</p>
+      <label id="resetCodeField">Kurtarma kodu<input id="resetCode" required autocomplete="off"></label>
+      <label>Yeni kullanici adi<input id="resetUsername" required></label>
+      <label>Yeni sifre<input id="resetPassword" type="password" minlength="8" required></label>
+      <div class="dialog-actions"><button id="cancelReset" type="button" class="secondary">Iptal</button><button type="submit" class="primary">Sifreyi Sifirla</button></div>
+      <div id="resetError" class="error"></div>
+    </form>
+  </dialog>
+  <script src="./app.js"></script>
+</body>
+</html>
